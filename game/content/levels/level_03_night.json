@@ -1,0 +1,334 @@
+{
+  "id": "level_03_night",
+  "number": 3,
+  "v1": true,
+  "title": "L3_TITLE",
+  "courage": "COURAGE_OTHERS",
+  "map": {
+    "place": "PLACE_MECCA",
+    "year_ce": 622
+  },
+  "source_sheet": "sources/level_03.csv",
+  "beats": [
+    {
+      "id": "3.1",
+      "type": "narration",
+      "source": "3.1",
+      "lines": [
+        {
+          "speaker": "nana",
+          "text": "L3_S1_NANA"
+        },
+        {
+          "speaker": "saif",
+          "text": "L3_S1_SAIF"
+        }
+      ]
+    },
+    {
+      "id": "3.2",
+      "type": "stealth",
+      "source": "3.2",
+      "prompt": "L3_S2_PROMPT",
+      "pre": [
+        {
+          "speaker": "nana",
+          "text": "L3_S2_NANA"
+        }
+      ],
+      "arena": {
+        "start": [
+          80,
+          640
+        ],
+        "goal": [
+          1180,
+          110,
+          44
+        ],
+        "shadows": [
+          [
+            40,
+            580,
+            220,
+            120
+          ],
+          [
+            240,
+            440,
+            200,
+            90
+          ],
+          [
+            480,
+            300,
+            160,
+            220
+          ],
+          [
+            700,
+            180,
+            220,
+            90
+          ],
+          [
+            960,
+            60,
+            280,
+            140
+          ]
+        ],
+        "torches": [
+          [
+            360,
+            620,
+            90
+          ],
+          [
+            820,
+            420,
+            110
+          ],
+          [
+            1100,
+            320,
+            100
+          ]
+        ],
+        "watchers": [
+          {
+            "path": [
+              [
+                560,
+                600
+              ],
+              [
+                900,
+                600
+              ]
+            ],
+            "speed": 55,
+            "range": 190,
+            "fov_deg": 70
+          },
+          {
+            "path": [
+              [
+                1000,
+                420
+              ],
+              [
+                1000,
+                240
+              ],
+              [
+                760,
+                300
+              ]
+            ],
+            "speed": 45,
+            "range": 170,
+            "fov_deg": 60
+          }
+        ]
+      }
+    },
+    {
+      "id": "3.3",
+      "type": "narration",
+      "source": "3.3",
+      "lines": [
+        {
+          "speaker": "nana",
+          "text": "L3_S3_NANA"
+        },
+        {
+          "speaker": "saif",
+          "text": "L3_S3_SAIF"
+        }
+      ]
+    },
+    {
+      "id": "3.4",
+      "type": "herd",
+      "source": "3.4",
+      "prompt": "L3_S4_PROMPT",
+      "pre": [
+        {
+          "speaker": "nana",
+          "text": "L3_S4_NANA"
+        },
+        {
+          "speaker": "saif",
+          "text": "L3_S4_SAIF"
+        }
+      ],
+      "arena": {
+        "start": [
+          100,
+          620
+        ],
+        "flock": 6,
+        "tracks": [
+          [
+            180,
+            600
+          ],
+          [
+            290,
+            560
+          ],
+          [
+            400,
+            520
+          ],
+          [
+            520,
+            470
+          ],
+          [
+            640,
+            420
+          ],
+          [
+            760,
+            360
+          ],
+          [
+            870,
+            300
+          ],
+          [
+            980,
+            240
+          ],
+          [
+            1080,
+            190
+          ],
+          [
+            1170,
+            140
+          ]
+        ],
+        "shadows": [
+          [
+            0,
+            0,
+            1280,
+            720
+          ]
+        ],
+        "torches": [],
+        "watchers": [
+          {
+            "path": [
+              [
+                1200,
+                650
+              ],
+              [
+                700,
+                690
+              ]
+            ],
+            "speed": 35,
+            "range": 150,
+            "fov_deg": 50
+          }
+        ]
+      }
+    },
+    {
+      "id": "3.5",
+      "type": "hide",
+      "source": "3.5",
+      "prompt": "L3_S5_PROMPT",
+      "pre": [
+        {
+          "speaker": "nana",
+          "text": "L3_S5_NANA"
+        }
+      ],
+      "arena": {
+        "start": [
+          640,
+          580
+        ],
+        "duration": 15,
+        "shadows": [
+          [
+            560,
+            510,
+            160,
+            140
+          ]
+        ],
+        "torches": [
+          [
+            640,
+            90,
+            70
+          ]
+        ],
+        "watchers": [
+          {
+            "path": [
+              [
+                160,
+                300
+              ],
+              [
+                640,
+                400
+              ],
+              [
+                1120,
+                300
+              ],
+              [
+                640,
+                400
+              ]
+            ],
+            "speed": 50,
+            "range": 180,
+            "fov_deg": 60
+          }
+        ]
+      }
+    },
+    {
+      "id": "3.6",
+      "type": "revelation",
+      "source": "3.6",
+      "ayah": "9:40",
+      "revealed_later": true,
+      "meaning": "L3_AYAH_MEANING"
+    },
+    {
+      "id": "3.7",
+      "type": "today",
+      "prompt": "L3_TODAY_PROMPT",
+      "choices": [
+        {
+          "text": "L3_TODAY_PASS",
+          "response": "L3_TODAY_PASS_R"
+        },
+        {
+          "text": "L3_TODAY_FILM",
+          "response": "L3_TODAY_FILM_R"
+        },
+        {
+          "text": "L3_TODAY_STAND",
+          "response": "L3_TODAY_STAND_R"
+        }
+      ],
+      "share_card": {
+        "ayah": "9:40",
+        "meaning": "L3_AYAH_MEANING",
+        "courage": "COURAGE_OTHERS"
+      }
+    }
+  ]
+}

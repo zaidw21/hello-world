@@ -1,0 +1,18 @@
+name: Content checks
+
+on:
+  push:
+    paths: ["game/content/**", "tools/**", "tests/**", ".github/workflows/content.yml"]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      - run: python3 tools/validate_content.py
+      - run: pytest -q tests
