@@ -1,8 +1,8 @@
-name: Content checks
+name: Checks
 
 on:
   push:
-    paths: ["game/content/**", "tools/**", "tests/**", ".github/workflows/content.yml"]
+    paths: ["game/**", "tools/**", "tests/**", ".github/workflows/content.yml"]
   pull_request:
 
 jobs:
@@ -16,3 +16,16 @@ jobs:
       - run: pip install pytest
       - run: python3 tools/validate_content.py
       - run: pytest -q tests
+
+  godot-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Godot 4.3
+        run: |
+          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q godot.zip
+      - name: Import project
+        run: ./Godot_v4.3-stable_linux.x86_64 --headless --path game --import
+      - name: Play every level headless
+        run: ./Godot_v4.3-stable_linux.x86_64 --headless --path game -s res://tests/smoke_test.gd

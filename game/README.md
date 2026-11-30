@@ -45,4 +45,4 @@ It warns, without failing, on unsigned scholar rows, missing Hindi or Urdu text,
 ## Running
 
 Open `game/project.godot` in Godot 4.3+ and press Play. Keyboard arrows or touch/drag move Saif.
-The GDScript has not been run in an engine yet: the first open in the editor is the first real compile check.
+Headless smoke test (also in CI): `godot --headless --path game -s res://tests/smoke_test.gd`. It plays every level end to end and checks the arena rules (torchlight catches you, shadow hides you, reaching the goal clears the arena, the flock erases tracks).
