@@ -147,7 +147,7 @@ func _share_card(card: Dictionary) -> void:
 	# 9:16, sized for WhatsApp status first.
 	var panel := ColorRect.new()
 	panel.color = C_NIGHT
-	panel.custom_minimum_size = Vector2(315, 560)
+	panel.custom_minimum_size = Vector2(252, 400)
 	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	outer.add_child(panel)
 	var col := VBoxContainer.new()
@@ -210,7 +210,7 @@ func _label(text: String, font_size: int, color: Color) -> Label:
 
 func _centered_column() -> VBoxContainer:
 	var box := VBoxContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 80)
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 24)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 20)
 	add_child(box)
@@ -222,8 +222,12 @@ func _caption(speaker: String, text: String) -> void:
 	panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	panel.offset_top = -200
 	add_child(panel)
+	var pad := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		pad.add_theme_constant_override("margin_" + side, 20)
+	panel.add_child(pad)
 	var col := VBoxContainer.new()
-	panel.add_child(col)
+	pad.add_child(col)
 	var who := _label(speaker, 18, C_GOLD)
 	who.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	col.add_child(who)
