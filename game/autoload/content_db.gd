@@ -9,6 +9,7 @@ const FALLBACK_LOCALE := "en"
 const LOCALES := ["en", "hi", "ur"]
 
 var levels: Array = []
+var upcoming: Array = []   # v1 levels not built yet, shown on the map
 var locale: String = FALLBACK_LOCALE
 
 var _strings: Dictionary = {}  # key -> {locale: text}
@@ -36,6 +37,20 @@ func ayah(ref: String) -> Dictionary:
 	return _ayat.get(ref, {})
 
 
+## Every v1 level in map order: built ones plus those still to come.
+func v1_slots() -> Array:
+	var out: Array = []
+	for level in levels:
+		if level.get("v1", true):
+			out.append(level)
+	for u in upcoming:
+		var slot: Dictionary = u.duplicate()
+		slot["upcoming"] = true
+		out.append(slot)
+	out.sort_custom(func(a, b): return a.get("number", 0) < b.get("number", 0))
+	return out
+
+
 func level_by_id(id: String) -> Dictionary:
 	for level in levels:
 		if level.get("id") == id:
@@ -47,6 +62,7 @@ func _load_levels() -> void:
 	var index = _read_json(LEVEL_INDEX)
 	if not index is Dictionary:
 		return
+	upcoming = index.get("upcoming", [])
 	for file in index.get("levels", []):
 		var level = _read_json(LEVEL_INDEX.get_base_dir().path_join(file))
 		if level is Dictionary:

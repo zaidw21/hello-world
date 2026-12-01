@@ -6,7 +6,9 @@
   "courage": "COURAGE_OTHERS",
   "map": {
     "place": "PLACE_MECCA",
-    "year_ce": 622
+    "year_ce": 622,
+    "lon": 40.05,
+    "lat": 21.3
   },
   "source_sheet": "sources/level_03.csv",
   "beats": [
@@ -267,7 +269,7 @@
         "torches": [
           [
             640,
-            90,
+            190,
             70
           ]
         ],
@@ -330,5 +332,6 @@
         "courage": "COURAGE_OTHERS"
       }
     }
-  ]
+  ],
+  "blurb": "L3_BLURB"
 }

@@ -172,6 +172,10 @@ def validate(content: Path = CONTENT) -> Report:
     strings = load_strings(content / "i18n" / "strings.csv")
     ayat = json.loads((content / "quran" / "ayat.json").read_text(encoding="utf-8")).get("ayat", {})
     index = json.loads((content / "levels" / "index.json").read_text(encoding="utf-8"))
+    for slot in index.get("upcoming", []):
+        for key in (slot.get("title"), slot.get("courage"), slot.get("blurb"), slot.get("map", {}).get("place")):
+            if key and not strings.get(key, {}).get("en"):
+                r.error("index.json", f"upcoming level string '{key}' has no English text")
     for name in index.get("levels", []):
         path = content / "levels" / name
         if not path.exists():

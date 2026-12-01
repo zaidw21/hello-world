@@ -1,6 +1,34 @@
 {
-  "_note": "Levels in map order. v1 ships levels 1, 3 and 4; Level 3 is built first.",
+  "_note": "Levels in map order. v1 ships levels 1, 3 and 4; Level 3 is built first. Map lon/lat are nudged where two markers would overlap.",
   "levels": [
     "level_03_night.json"
+  ],
+  "upcoming": [
+    {
+      "id": "level_01_rock",
+      "number": 1,
+      "title": "L1_TITLE",
+      "courage": "COURAGE_ENDURANCE",
+      "blurb": "L1_BLURB",
+      "map": {
+        "place": "PLACE_MECCA",
+        "year_ce": 615,
+        "lon": 39.55,
+        "lat": 21.62
+      }
+    },
+    {
+      "id": "level_04_badr",
+      "number": 4,
+      "title": "L4_TITLE",
+      "courage": "COURAGE_UNDERDOG",
+      "blurb": "L4_BLURB",
+      "map": {
+        "place": "PLACE_BADR",
+        "year_ce": 624,
+        "lon": 38.78,
+        "lat": 23.73
+      }
+    }
   ]
 }

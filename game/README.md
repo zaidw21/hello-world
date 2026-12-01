@@ -45,4 +45,10 @@ It warns, without failing, on unsigned scholar rows, missing Hindi or Urdu text,
 ## Running
 
 Open `game/project.godot` in Godot 4.3+ and press Play. Keyboard arrows or touch/drag move Saif.
-Headless smoke test (also in CI): `godot --headless --path game -s res://tests/smoke_test.gd`. It plays every level end to end and checks the arena rules (torchlight catches you, shadow hides you, reaching the goal clears the arena, the flock erases tracks).
+Headless smoke test (also in CI): `godot --headless --fixed-fps 60 --path game -s res://tests/smoke_test.gd`. It plays every level end to end and checks the arena rules (torchlight catches you, shadow hides you, reaching the goal clears the arena, the flock erases tracks).
+
+## Look and feel (placeholder art)
+
+Everything visual is drawn in code until the illustrator's plates arrive: `scripts/backdrop.gd` (night over Mecca, the revelation glow, Lucknow at dusk), `scripts/map_view.gd` (the Hijaz map), and `scripts/arena.gd` (rooftops, torches, watchers, the cave). `autoload/ui.gd` holds the palette, fonts (Amiri, Noto Sans, Noto Sans Devanagari, Noto Nastaliq Urdu, all SIL OFL, in `assets/fonts/`) and the theme; `autoload/fade.gd` is the jaali transition; `autoload/ambience.gd` is a generated wind sound (no music).
+
+Screenshots of every screen, for review: `xvfb-run godot --fixed-fps 60 --resolution 960x540 --path game -s res://tests/screenshot_tour.gd -- <out_dir>`.

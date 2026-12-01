@@ -28,4 +28,4 @@ jobs:
       - name: Import project
         run: ./Godot_v4.3-stable_linux.x86_64 --headless --path game --import
       - name: Play every level headless
-        run: ./Godot_v4.3-stable_linux.x86_64 --headless --path game -s res://tests/smoke_test.gd
+        run: ./Godot_v4.3-stable_linux.x86_64 --headless --fixed-fps 60 --path game -s res://tests/smoke_test.gd

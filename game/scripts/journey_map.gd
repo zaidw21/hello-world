@@ -1,14 +1,17 @@
 extends Control
-## Main menu: the journey map. Places unlock as you play.
-## Placeholder layout until the miniature-style map art arrives.
+## Main menu: the journey map. Places unlock as you play; the pattern under
+## the title fills in as levels are completed.
 
-const C_MARBLE := Color("#f4efe6")
-const C_LAPIS := Color("#23408e")
-const C_INK := Color("#1b1b1b")
+const MapView := preload("res://scripts/map_view.gd")
+
+var _map: Control
+var _detail: VBoxContainer
+var _slot: Dictionary = {}
 
 
 func _ready() -> void:
 	_build()
+	Fade.reveal()
 
 
 func _build() -> void:
@@ -16,40 +19,37 @@ func _build() -> void:
 		c.queue_free()
 
 	var bg := ColorRect.new()
-	bg.color = C_MARBLE
+	bg.color = UI.MARBLE
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
-	var col := VBoxContainer.new()
-	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 48)
-	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 16)
-	add_child(col)
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
+	row.add_theme_constant_override("separation", 24)
+	add_child(row)
 
-	col.add_child(_label(ContentDB.t("GAME_TITLE"), 40, C_LAPIS))
-	col.add_child(_label(ContentDB.t("GAME_PITCH"), 20, C_INK))
+	var side := VBoxContainer.new()
+	side.custom_minimum_size.x = 360
+	side.add_theme_constant_override("separation", 6)
+	row.add_child(side)
 
-	for level in ContentDB.levels:
-		var b := Button.new()
-		var place: Dictionary = level.get("map", {})
-		b.text = "%s · %s · %s %s" % [
-			ContentDB.t(level.get("title", "")),
-			ContentDB.t(level.get("courage", "")),
-			ContentDB.t(place.get("place", "")),
-			str(place.get("year_ce", "")),
-		]
-		if GameState.completed.has(level.get("id")):
-			b.text += "  ✓"
-		b.disabled = not GameState.is_unlocked(level.get("id", ""))
-		b.custom_minimum_size = Vector2(560, 56)
-		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		b.pressed.connect(_start_level.bind(level))
-		col.add_child(b)
+	side.add_child(UI.label(ContentDB.t("GAME_TITLE"), 42, UI.LAPIS, UI.display_font, HORIZONTAL_ALIGNMENT_LEFT))
+	side.add_child(UI.label(ContentDB.t("GAME_PITCH"), 17, Color(UI.INK, 0.75), UI.body_font, HORIZONTAL_ALIGNMENT_LEFT))
+	var stars := Control.new()
+	stars.custom_minimum_size = Vector2(200, 30)
+	stars.draw.connect(func(): _draw_pattern(stars))
+	side.add_child(stars)
 
-	col.add_child(_label(ContentDB.t("CODEX_COUNT") % GameState.codex.size(), 18, C_INK))
+	_detail = VBoxContainer.new()
+	_detail.add_theme_constant_override("separation", 4)
+	_detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	side.add_child(_detail)
 
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 10)
+	side.add_child(footer)
+	footer.add_child(UI.label(ContentDB.t("CODEX_COUNT") % GameState.codex.size(), 15, Color(UI.INK, 0.7), UI.body_font, HORIZONTAL_ALIGNMENT_LEFT))
 	var lang := OptionButton.new()
-	lang.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	for code in ContentDB.LOCALES:
 		lang.add_item(ContentDB.t("LANG_" + code.to_upper()))
 	lang.select(ContentDB.LOCALES.find(GameState.settings.locale))
@@ -57,18 +57,79 @@ func _build() -> void:
 		GameState.set_locale(ContentDB.LOCALES[i])
 		_build.call_deferred()
 	)
-	col.add_child(lang)
+	lang.add_theme_font_size_override("font_size", 15)
+	footer.add_child(lang)
+	var sound := UI.button(ContentDB.t("SOUND_ON") if GameState.settings.get("ambience", true) else ContentDB.t("SOUND_OFF"), true)
+	sound.add_theme_color_override("font_color", UI.INK)
+	sound.add_theme_font_size_override("font_size", 15)
+	sound.custom_minimum_size.y = 0
+	sound.pressed.connect(func():
+		Ambience.set_enabled(not GameState.settings.get("ambience", true))
+		GameState.save_progress()
+		sound.text = ContentDB.t("SOUND_ON") if GameState.settings.ambience else ContentDB.t("SOUND_OFF")
+	)
+	footer.add_child(sound)
+
+	_map = MapView.new()
+	_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_map.slots = ContentDB.v1_slots()
+	_map.selected.connect(_show)
+	row.add_child(_map)
+
+	# Start on the first playable level that isn't finished yet.
+	var start: Dictionary = {}
+	for s in _map.slots:
+		if not s.get("upcoming", false) and (start.is_empty() or not GameState.completed.has(s.get("id"))):
+			start = s
+			if not GameState.completed.has(s.get("id")):
+				break
+	if not start.is_empty():
+		_map.current = start.get("id", "")
+		_show(start)
+
+
+func _show(slot: Dictionary) -> void:
+	_slot = slot
+	for c in _detail.get_children():
+		c.queue_free()
+	var place: Dictionary = slot.get("map", {})
+	_detail.add_child(UI.label((ContentDB.t("LEVEL_N") % int(slot.get("number", 0))).to_upper(), 14, UI.SANDSTONE, UI.body_bold, HORIZONTAL_ALIGNMENT_LEFT))
+	_detail.add_child(UI.label(ContentDB.t(slot.get("title", "")), 34, UI.INK, UI.display_font, HORIZONTAL_ALIGNMENT_LEFT))
+	_detail.add_child(UI.label(ContentDB.t(slot.get("courage", "")), 17, UI.EMERALD, UI.body_bold, HORIZONTAL_ALIGNMENT_LEFT))
+	_detail.add_child(UI.label("%s · %s CE" % [ContentDB.t(place.get("place", "")), str(place.get("year_ce", ""))], 15, Color(UI.INK, 0.6), UI.body_font, HORIZONTAL_ALIGNMENT_LEFT))
+	if slot.has("blurb"):
+		var blurb := UI.label(ContentDB.t(slot.blurb), 15, Color(UI.INK, 0.85), UI.body_font, HORIZONTAL_ALIGNMENT_LEFT)
+		blurb.custom_minimum_size.x = 340
+		_detail.add_child(blurb)
+	var spacer := Control.new()
+	spacer.custom_minimum_size.y = 6
+	_detail.add_child(spacer)
+	if slot.get("upcoming", false):
+		_detail.add_child(UI.label(ContentDB.t("COMING_SOON"), 16, Color(UI.INK, 0.5), UI.body_bold, HORIZONTAL_ALIGNMENT_LEFT))
+		return
+	var play := UI.button(ContentDB.t("PLAY_AGAIN") if GameState.completed.has(slot.get("id")) else ContentDB.t("PLAY"))
+	play.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	play.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	play.custom_minimum_size.x = 160
+	play.disabled = not GameState.is_unlocked(slot.get("id", ""))
+	play.pressed.connect(_start_level.bind(slot))
+	_detail.add_child(play)
+
+
+## Pattern as progress: one inlaid star per v1 level.
+func _draw_pattern(c: Control) -> void:
+	var slots := ContentDB.v1_slots()
+	for i in slots.size():
+		var p := Vector2(16 + i * 40, c.size.y * 0.5)
+		var pts := UI.star_points(p, 14.0, 0.7)
+		var done: bool = GameState.completed.has(slots[i].get("id", ""))
+		if done:
+			c.draw_colored_polygon(pts, UI.GOLD)
+		pts.append(pts[0])
+		c.draw_polyline(pts, UI.GOLD if done else Color(UI.INK, 0.3), 1.5, true)
 
 
 func _start_level(level: Dictionary) -> void:
-	GameState.current_level = level
+	GameState.current_level = ContentDB.level_by_id(level.get("id", ""))
+	await Fade.cover()
 	get_tree().change_scene_to_file("res://scenes/level.tscn")
-
-
-func _label(text: String, font_size: int, color: Color) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", color)
-	return l

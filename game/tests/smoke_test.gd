@@ -26,7 +26,7 @@ func _run() -> void:
 		state.current_level = level
 		change_scene_to_file("res://scenes/level.tscn")
 		var ok := false
-		for frame in 3000:
+		for frame in 20000:
 			await process_frame
 			var scene = current_scene
 			if scene == null:
@@ -68,7 +68,8 @@ func _arena_rules() -> void:
 	var result := [null]
 	a.finished.connect(func(s): result[0] = s)
 	await process_frame
-	await process_frame
+	_check(result[0] == null, "suspicion builds before you are caught")
+	await _frames(120)
 	_check(result[0] == false, "standing in torchlight gets you caught")
 	a.queue_free()
 
@@ -79,11 +80,10 @@ func _arena_rules() -> void:
 	root.add_child(b)
 	var r2 := [null]
 	b.finished.connect(func(s): r2[0] = s)
-	await process_frame
-	await process_frame
+	await _frames(120)
 	_check(r2[0] == null, "shadow hides you from torchlight")
 	b._player = Vector2(400, 100)
-	await process_frame
+	await _frames(90)
 	_check(r2[0] == true, "reaching the goal clears the stealth arena")
 	b.queue_free()
 
@@ -96,8 +96,14 @@ func _arena_rules() -> void:
 	for i in 60:
 		herd._player += Vector2(3, 0)
 		await process_frame
+	await _frames(90)
 	_check(r3[0] == true, "the flock erases the tracks")
 	herd.queue_free()
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
 
 
 func _check(cond: bool, what: String) -> void:

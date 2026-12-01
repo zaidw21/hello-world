@@ -8,6 +8,7 @@ var codex: Array = []       # ayah refs, in the order collected
 var settings := {
 	"locale": "en",
 	"music": false,         # off by default: voice and ambient sound only
+	"ambience": true,       # soft wind; players can switch it off
 	"text_scale": 1.0,
 	"narration_speed": 1.0,
 }
