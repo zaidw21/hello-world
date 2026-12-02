@@ -7,6 +7,7 @@ extends Control
 signal _choice_made(choice: Dictionary)
 
 const ArenaScript := preload("res://scripts/arena.gd")
+const BattleScript := preload("res://scripts/battle.gd")
 const BackdropScript := preload("res://scripts/backdrop.gd")
 
 var level: Dictionary
@@ -39,6 +40,13 @@ func _play_beat(beat: Dictionary) -> void:
 				await _enter(beat.get("backdrop", "night"))
 				await _narration(beat.pre)
 			await _arena(beat)
+		"battle":
+			if beat.has("pre"):
+				await _enter(beat.get("backdrop", "dawn"))
+				await _narration(beat.pre)
+			await _battle(beat)
+		"guidance":
+			await _guidance(beat)
 		"revelation":
 			await _revelation(beat)
 		"today":
@@ -50,7 +58,7 @@ func _play_beat(beat: Dictionary) -> void:
 # --- title and completion cards ---------------------------------------------
 
 func _title_card() -> void:
-	await _enter("night")
+	await _enter(level.get("title_backdrop", "night"))
 	var col := _centered_column(10)
 	var place: Dictionary = level.get("map", {})
 	col.add_child(UI.label((ContentDB.t("LEVEL_N") % int(level.get("number", 0))).to_upper(), 16, UI.GOLD, UI.body_bold))
@@ -201,6 +209,115 @@ func _banner(text: String) -> void:
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pill.add_child(l)
 	add_child(pill)
+
+
+# --- battle ----------------------------------------------------------------
+
+func _battle(beat: Dictionary) -> void:
+	while true:
+		await _enter("")
+		var battle := BattleScript.new()
+		battle.spec = beat.get("battle", {})
+		battle.hint_text = ContentDB.t("BATTLE_HINT")
+		battle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(battle)
+		_banner(ContentDB.t(beat.get("prompt", "")))
+		battle.mercy_moment.connect(_on_mercy.bind(battle, beat.get("mercy", {})))
+		var success: bool = await battle.finished
+		if success:
+			return
+		await _say(ContentDB.t("SPEAKER_NANA"), ContentDB.t(beat.get("rewind", "NANA_REWIND_BATTLE")))
+
+
+## A beaten conscript kneels and asks for mercy. Taking him prisoner is the way
+## forward; raising the sword brings the guidance instead, and the choice again.
+func _on_mercy(battle: Control, mercy: Dictionary) -> void:
+	await get_tree().create_timer(0.6).timeout
+	for line in mercy.get("lines", []):
+		await _say(ContentDB.t("SPEAKER_" + str(line.get("speaker", "nana")).to_upper()), ContentDB.t(line.get("text", "")))
+	while true:
+		var picked := await _choice_card(ContentDB.t(mercy.get("prompt", "")), mercy.get("choices", []))
+		await _say(ContentDB.t("SPEAKER_NANA"), ContentDB.t(picked.get("response", "")))
+		if picked.get("ok", false):
+			break
+	if is_instance_valid(battle):
+		battle.resolve_mercy()
+
+
+func _choice_card(prompt: String, choices: Array) -> Dictionary:
+	var card := PanelContainer.new()
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(UI.NIGHT_DEEP, 0.94)
+	box.border_color = Color(UI.GOLD, 0.7)
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(18)
+	box.content_margin_left = 26
+	box.content_margin_right = 26
+	box.content_margin_top = 20
+	box.content_margin_bottom = 22
+	card.add_theme_stylebox_override("panel", box)
+	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	card.custom_minimum_size = Vector2(520, 0)
+	card.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	card.grow_vertical = Control.GROW_DIRECTION_BOTH
+	add_child(card)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 12)
+	card.add_child(col)
+	col.add_child(UI.label(prompt, 20, UI.MARBLE, UI.body_font, HORIZONTAL_ALIGNMENT_LEFT))
+	for choice in choices:
+		var b := Button.new()
+		b.theme_type_variation = "ChoiceButton"
+		b.text = ContentDB.t(choice.get("text", ""))
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.pressed.connect(func(): _choice_made.emit(choice))
+		col.add_child(b)
+	_fade_in_children(col)
+	var picked: Dictionary = await _choice_made
+	card.queue_free()
+	return picked
+
+
+# --- guidance --------------------------------------------------------------
+
+## A card of the rules the Prophet ﷺ set for conduct in war, each with its
+## source, shown before a battle level.
+func _guidance(beat: Dictionary) -> void:
+	await _enter(beat.get("backdrop", "rain"))
+	var card := PanelContainer.new()
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(UI.MARBLE, 0.97)
+	box.set_corner_radius_all(18)
+	box.shadow_color = Color(0, 0, 0, 0.4)
+	box.shadow_size = 18
+	box.content_margin_left = 30
+	box.content_margin_right = 30
+	box.content_margin_top = 22
+	box.content_margin_bottom = 24
+	card.add_theme_stylebox_override("panel", box)
+	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	card.custom_minimum_size = Vector2(640, 0)
+	card.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	card.grow_vertical = Control.GROW_DIRECTION_BOTH
+	add_child(card)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 10)
+	card.add_child(col)
+	col.add_child(UI.label(ContentDB.t(beat.get("title", "")).to_upper(), 14, UI.SANDSTONE, UI.body_bold, HORIZONTAL_ALIGNMENT_LEFT))
+	for item in beat.get("items", []):
+		var row := VBoxContainer.new()
+		row.add_theme_constant_override("separation", 0)
+		var text := UI.label(ContentDB.t(item.get("text", "")), 18, UI.INK, UI.body_font, HORIZONTAL_ALIGNMENT_LEFT)
+		text.custom_minimum_size.x = 580
+		row.add_child(text)
+		row.add_child(UI.label(ContentDB.t(item.get("ref", "")), 13, Color(UI.INK, 0.55), UI.body_font, HORIZONTAL_ALIGNMENT_LEFT))
+		col.add_child(row)
+	var go := UI.button(ContentDB.t(beat.get("button", "CONTINUE")))
+	go.size_flags_horizontal = Control.SIZE_SHRINK_END
+	col.add_child(go)
+	_fade_in_children(col)
+	await go.pressed
 
 
 # --- revelation ------------------------------------------------------------

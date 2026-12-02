@@ -66,3 +66,29 @@ def test_arena_out_of_bounds(content):
 def test_arabic_missing_is_only_a_warning(content):
     report = validate_content.validate(content)
     assert any("Tanzil" in w for w in report.warnings)
+
+
+def edit_badr(content, fn):
+    path = content / "levels" / "level_04_badr.json"
+    level = json.loads(path.read_text(encoding="utf-8"))
+    fn(level)
+    path.write_text(json.dumps(level), encoding="utf-8")
+
+
+def test_mercy_needs_a_merciful_choice(content):
+    def change(level):
+        battle = next(b for b in level["beats"] if b["type"] == "battle")
+        for c in battle["mercy"]["choices"]:
+            c["ok"] = False
+    edit_badr(content, change)
+    report = validate_content.validate(content)
+    assert any("merciful choice" in e for e in report.errors)
+
+
+def test_conscript_needs_mercy_moment(content):
+    def change(level):
+        battle = next(b for b in level["beats"] if b["type"] == "battle")
+        battle.pop("mercy")
+    edit_badr(content, change)
+    report = validate_content.validate(content)
+    assert any("mercy moment" in e for e in report.errors)

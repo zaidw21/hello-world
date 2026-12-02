@@ -47,6 +47,8 @@ func _layer_colours() -> Array:
 	match kind:
 		"dusk":
 			return [Color("#7d4a5a"), Color("#4f3350"), Color("#2c2038")]
+		"dawn", "rain", "camp":
+			return []
 		"revelation":
 			return []
 		_:
@@ -56,6 +58,39 @@ func _layer_colours() -> Array:
 func _draw() -> void:
 	var s := size
 	match kind:
+		"dawn":
+			_gradient(Color("#3d4f86"), Color("#f0b46a"), s)
+			_glow(s * Vector2(0.7, 0.66), s.y * 0.45, Color("#ffd79a"), 0.3)
+			draw_circle(s * Vector2(0.7, 0.66), s.y * 0.06, Color("#fff0c8"))
+			_dune_band(s, 0.7, Color("#c98d5c"), 0.008)
+			for i in 5:
+				var bx := s.x * (0.12 + i * 0.07) + sin(_t * 0.5 + i) * 3.0
+				var by := s.y * 0.72
+				draw_line(Vector2(bx, by), Vector2(bx, by - 34), Color("#4a3426"), 2.0)
+				draw_colored_polygon(PackedVector2Array([Vector2(bx, by - 34), Vector2(bx + 16 + sin(_t * 3.0 + i) * 2, by - 30), Vector2(bx, by - 24)]),
+						[UI.MARBLE, UI.EMERALD, UI.MARBLE, Color("#2c2c2c"), UI.MARBLE][i])
+			_dune_band(s, 0.8, Color("#b8784a"), 0.012)
+			return
+		"camp":
+			_gradient(Color("#1b2140"), Color("#8a4f45"), s)
+			for st in _stars:
+				var a: float = 0.3 + 0.3 * sin(_t * 1.3 + st[1])
+				draw_circle(st[0] * s * Vector2(1.0, 0.7), st[2], Color(UI.MARBLE, a))
+			_dune_band(s, 0.72, Color("#3a2a3a"), 0.009)
+			_dune_band(s, 0.84, Color("#24192a"), 0.014)
+			for i in 4:
+				var p := Vector2(s.x * (0.18 + i * 0.22), s.y * (0.86 + (i % 2) * 0.04))
+				_glow(p, 60.0, Color("#ff9d3a"), 0.5 + 0.1 * sin(_t * 9.0 + i))
+				draw_colored_polygon(PackedVector2Array([p + Vector2(-7, 0), p + Vector2(0, -16 - sin(_t * 13.0 + i) * 3), p + Vector2(7, 0)]), Color("#ffb347"))
+			return
+		"rain":
+			_gradient(Color("#0d1324"), Color("#26304f"), s)
+			_dune_band(s, 0.78, Color("#1a2238"), 0.01)
+			for i in 160:
+				var x := fposmod(i * 73.3 + _t * 140.0, s.x + 60.0) - 30.0
+				var y := fposmod(i * 131.7 + _t * 620.0, s.y)
+				draw_line(Vector2(x, y), Vector2(x - 6, y + 18), Color(0.75, 0.82, 1.0, 0.28), 1.2)
+			return
 		"dusk":
 			_gradient(Color("#3c4f8a"), Color("#e89a63"), s)
 			_sun(s)
@@ -100,6 +135,14 @@ func _draw() -> void:
 func _gradient(top: Color, bottom: Color, s: Vector2) -> void:
 	draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(s.x, 0), s, Vector2(0, s.y)]),
 			PackedColorArray([top, top, bottom, bottom]))
+
+
+func _dune_band(s: Vector2, top: float, c: Color, freq: float) -> void:
+	var pts := PackedVector2Array([Vector2(0, s.y)])
+	for x in range(0, int(s.x) + 30, 30):
+		pts.append(Vector2(x, s.y * top - 26.0 * (0.5 + 0.5 * sin(x * freq + top * 10.0))))
+	pts.append(Vector2(s.x, s.y))
+	draw_colored_polygon(pts, c)
 
 
 func _glow(c: Vector2, r: float, colour: Color, strength: float) -> void:

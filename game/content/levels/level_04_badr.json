@@ -1,0 +1,186 @@
+{
+  "id": "level_04_badr",
+  "number": 4,
+  "v1": true,
+  "title": "L4_TITLE",
+  "courage": "COURAGE_UNDERDOG",
+  "blurb": "L4_BLURB",
+  "map": {
+    "place": "PLACE_BADR",
+    "year_ce": 624,
+    "lon": 38.78,
+    "lat": 23.73
+  },
+  "source_sheet": "sources/level_04.csv",
+  "title_backdrop": "dawn",
+  "beats": [
+    {
+      "id": "4.1",
+      "type": "narration",
+      "source": "4.1",
+      "backdrop": "dawn",
+      "lines": [
+        {
+          "speaker": "nana",
+          "text": "L4_S1_NANA"
+        },
+        {
+          "speaker": "saif",
+          "text": "L4_S1_SAIF"
+        }
+      ]
+    },
+    {
+      "id": "4.2",
+      "type": "narration",
+      "source": "4.2",
+      "backdrop": "dawn",
+      "lines": [
+        {
+          "speaker": "nana",
+          "text": "L4_S2_NANA"
+        }
+      ]
+    },
+    {
+      "id": "4.3",
+      "type": "narration",
+      "source": "4.3",
+      "backdrop": "rain",
+      "lines": [
+        {
+          "speaker": "nana",
+          "text": "L4_S3_NANA"
+        },
+        {
+          "speaker": "saif",
+          "text": "L4_S3_SAIF"
+        }
+      ]
+    },
+    {
+      "id": "4.4",
+      "type": "guidance",
+      "source": "4.4",
+      "backdrop": "rain",
+      "title": "L4_GUIDE_TITLE",
+      "button": "L4_GUIDE_BUTTON",
+      "items": [
+        {
+          "text": "L4_GUIDE_1",
+          "ref": "L4_GUIDE_1_REF"
+        },
+        {
+          "text": "L4_GUIDE_2",
+          "ref": "L4_GUIDE_2_REF"
+        },
+        {
+          "text": "L4_GUIDE_3",
+          "ref": "L4_GUIDE_3_REF"
+        },
+        {
+          "text": "L4_GUIDE_4",
+          "ref": "L4_GUIDE_4_REF"
+        }
+      ]
+    },
+    {
+      "id": "4.5",
+      "type": "battle",
+      "source": "4.5",
+      "backdrop": "dawn",
+      "prompt": "L4_BATTLE_PROMPT",
+      "pre": [
+        {
+          "speaker": "nana",
+          "text": "L4_S5_NANA"
+        }
+      ],
+      "battle": {
+        "waves": [
+          [
+            "fighter"
+          ],
+          [
+            "fighter",
+            "fighter"
+          ],
+          [
+            "veteran",
+            "conscript"
+          ]
+        ]
+      },
+      "mercy": {
+        "source": "4.6",
+        "lines": [
+          {
+            "speaker": "conscript",
+            "text": "L4_PLEA"
+          }
+        ],
+        "prompt": "L4_MERCY_PROMPT",
+        "choices": [
+          {
+            "text": "L4_MERCY_SPARE",
+            "ok": true,
+            "response": "L4_MERCY_SPARE_R"
+          },
+          {
+            "text": "L4_MERCY_STRIKE",
+            "ok": false,
+            "response": "L4_MERCY_GUIDANCE"
+          }
+        ]
+      }
+    },
+    {
+      "id": "4.7",
+      "type": "narration",
+      "source": "4.7",
+      "backdrop": "camp",
+      "lines": [
+        {
+          "speaker": "nana",
+          "text": "L4_S7_NANA"
+        },
+        {
+          "speaker": "saif",
+          "text": "L4_S7_SAIF"
+        }
+      ]
+    },
+    {
+      "id": "4.8",
+      "type": "revelation",
+      "source": "4.8",
+      "ayah": "3:123",
+      "revealed_later": true,
+      "meaning": "L4_AYAH_MEANING"
+    },
+    {
+      "id": "4.9",
+      "type": "today",
+      "prompt": "L4_TODAY_PROMPT",
+      "choices": [
+        {
+          "text": "L4_TODAY_MEME",
+          "response": "L4_TODAY_MEME_R"
+        },
+        {
+          "text": "L4_TODAY_ODDS",
+          "response": "L4_TODAY_ODDS_R"
+        },
+        {
+          "text": "L4_TODAY_PLAN",
+          "response": "L4_TODAY_PLAN_R"
+        }
+      ],
+      "share_card": {
+        "ayah": "3:123",
+        "meaning": "L4_AYAH_MEANING",
+        "courage": "COURAGE_UNDERDOG"
+      }
+    }
+  ]
+}

@@ -23,8 +23,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "game" / "content"
 
-ALLOWED_SPEAKERS = {"nana", "saif", "salma", "aman", "overseer", "abu_saif"}
-BEAT_TYPES = {"narration", "stealth", "herd", "hide", "revelation", "today"}
+ALLOWED_SPEAKERS = {"nana", "saif", "salma", "aman", "overseer", "abu_saif", "conscript"}
+BEAT_TYPES = {"narration", "stealth", "herd", "hide", "battle", "guidance", "revelation", "today"}
+BATTLE_KINDS = {"fighter", "veteran", "conscript"}
 ARENA_TYPES = {"stealth", "herd", "hide"}
 SOURCE_TAGS = {"quran", "sahih_hadith", "seerah"}
 DESIGN_W, DESIGN_H = 1280, 720
@@ -84,9 +85,15 @@ def check_arena(where: str, kind: str, arena: dict, r: Report) -> None:
 
 
 def collect_keys(beat: dict) -> list[str]:
-    keys = [beat.get("prompt"), beat.get("meaning"), beat.get("rewind")]
-    for line in beat.get("lines", []) + beat.get("pre", []):
+    keys = [beat.get("prompt"), beat.get("meaning"), beat.get("rewind"), beat.get("title"), beat.get("button")]
+    mercy = beat.get("mercy", {})
+    for line in beat.get("lines", []) + beat.get("pre", []) + mercy.get("lines", []):
         keys.append(line.get("text"))
+    keys.append(mercy.get("prompt"))
+    for c in mercy.get("choices", []):
+        keys += [c.get("text"), c.get("response")]
+    for item in beat.get("items", []):
+        keys += [item.get("text"), item.get("ref")]
     for c in beat.get("choices", []):
         keys += [c.get("text"), c.get("response")]
     card = beat.get("share_card", {})
@@ -136,7 +143,7 @@ def check_level(path: Path, content: Path, strings: dict, ayat: dict, r: Report)
             elif src not in sheet:
                 r.error(bw, f"source '{src}' is not in the source sheet")
 
-        for line in beat.get("lines", []) + beat.get("pre", []):
+        for line in beat.get("lines", []) + beat.get("pre", []) + beat.get("mercy", {}).get("lines", []):
             speaker = line.get("speaker")
             if speaker not in ALLOWED_SPEAKERS:
                 r.error(bw, f"speaker '{speaker}' is not allowed: only the narrator and "
@@ -144,6 +151,25 @@ def check_level(path: Path, content: Path, strings: dict, ayat: dict, r: Report)
 
         if kind in ARENA_TYPES:
             check_arena(bw, kind, beat.get("arena", {}), r)
+        if kind == "battle":
+            waves = beat.get("battle", {}).get("waves", [])
+            if not waves or any(not w for w in waves):
+                r.error(bw, "a battle needs one or more non-empty waves")
+            for w in waves:
+                for k in w:
+                    if k not in BATTLE_KINDS:
+                        r.error(bw, f"unknown fighter kind '{k}'")
+            has_conscript = any("conscript" in w for w in waves)
+            mercy = beat.get("mercy")
+            if has_conscript and not mercy:
+                r.error(bw, "a conscript needs a mercy moment")
+            if mercy:
+                if mercy.get("source") not in sheet:
+                    r.error(bw, "the mercy moment's source is not in the source sheet")
+                if not any(c.get("ok") for c in mercy.get("choices", [])):
+                    r.error(bw, "the mercy moment needs a merciful choice that moves the story on")
+        if kind == "guidance" and not beat.get("items"):
+            r.error(bw, "a guidance card needs items")
 
         if kind == "revelation":
             ref = beat.get("ayah", "")

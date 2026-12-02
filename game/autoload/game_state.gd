@@ -21,7 +21,7 @@ func _ready() -> void:
 
 
 func is_unlocked(level_id: String) -> bool:
-	if OS.is_debug_build():
+	if OS.is_debug_build() or ContentDB.unlock_all:
 		return true
 	var levels := ContentDB.levels
 	for i in levels.size():

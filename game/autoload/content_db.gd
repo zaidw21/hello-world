@@ -10,6 +10,7 @@ const LOCALES := ["en", "hi", "ur"]
 
 var levels: Array = []
 var upcoming: Array = []   # v1 levels not built yet, shown on the map
+var unlock_all := false    # playtest builds: every built level is open
 var locale: String = FALLBACK_LOCALE
 
 var _strings: Dictionary = {}  # key -> {locale: text}
@@ -63,6 +64,7 @@ func _load_levels() -> void:
 	if not index is Dictionary:
 		return
 	upcoming = index.get("upcoming", [])
+	unlock_all = index.get("playtest_unlock_all", false)
 	for file in index.get("levels", []):
 		var level = _read_json(LEVEL_INDEX.get_base_dir().path_join(file))
 		if level is Dictionary:
